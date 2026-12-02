@@ -2,7 +2,6 @@ package com.bekvon.bukkit.residence.listeners;
 
 import java.util.List;
 
-import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.Boat;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Minecart;
@@ -21,8 +20,6 @@ import com.bekvon.bukkit.residence.protection.FlagPermissions;
 import com.bekvon.bukkit.residence.utils.Utils;
 
 import io.papermc.paper.event.entity.EntityCollideWithEntityEvent;
-import io.papermc.paper.event.entity.EntityKnockbackEvent;
-import io.papermc.paper.event.entity.EntityPushedByEntityAttackEvent;
 
 public class ResidenceListener26_2_Paper implements Listener {
 
@@ -89,38 +86,5 @@ public class ResidenceListener26_2_Paper implements Listener {
 
     public static boolean isSulfurCubeHoldingBlock(Entity entity) {
         return entity instanceof SulfurCube && !((SulfurCube) entity).getEquipped().isEmpty();
-    }
-
-    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
-    public void onEntityKnockbackByExplode(EntityKnockbackEvent event) {
-        if (event instanceof EntityPushedByEntityAttackEvent) {
-            return;
-        }
-        if (event.getCause() != EntityKnockbackEvent.Cause.EXPLOSION) {
-            return;
-        }
-        Entity entity = event.getEntity();
-        Flags mainFlag = null;
-        Flags subFlag = null;
-
-        if (isSulfurCubeHoldingBlock(entity)) {
-            mainFlag = Flags.push;
-            subFlag = Flags.animalkilling;
-
-        } else if (entity instanceof ArmorStand) {
-            mainFlag = Flags.destroy;
-
-        }
-        if (mainFlag == null) {
-            return;
-        }
-        FlagPermissions perms = FlagPermissions.getPerms(entity.getLocation());
-
-        boolean result = (subFlag == null || perms.has(subFlag, true));
-
-        if (perms.has(mainFlag, result)) {
-            return;
-        }
-        event.setCancelled(true);
     }
 }
