@@ -337,13 +337,13 @@ public class ResidenceEntityListener implements Listener {
             }
             break;
         default:
-            if (entity instanceof Projectile) {
-                if (mat.containsCriteria(CMIMC.BUTTON)) {
+            if (mat.containsCriteria(CMIMC.BUTTON)) {
+                if (entity instanceof Projectile) {
                     flag = Flags.button;
-
-                } else if (mat.containsCriteria(CMIMC.PRESSUREPLATE)) {
+                }
+            } else if (mat.containsCriteria(CMIMC.PRESSUREPLATE)) {
+                if (entity instanceof Projectile || entity instanceof Item) {
                     flag = Flags.pressure;
-
                 }
             }
             break;
