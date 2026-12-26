@@ -1515,6 +1515,7 @@ public class SelectionManager {
             one.getValue().cancelAll();
         }
         vMap.clear();
+        selections.clear();
     }
 
     public static CMIMaterial getTool() {

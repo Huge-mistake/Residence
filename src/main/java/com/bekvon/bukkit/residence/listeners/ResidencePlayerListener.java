@@ -455,18 +455,25 @@ public class ResidencePlayerListener implements Listener {
                 one.setGlowing(false);
     }
 
-    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
+    @EventHandler(priority = EventPriority.LOWEST)
     public void onPlayerQuitEvent(PlayerQuitEvent event) {
 
         Player player = event.getPlayer();
+        UUID uuid = player.getUniqueId();
 
         plugin.getPermissionManager().removeFromCache(player);
 
-        checkSpecialFlags(player, plugin.getResidenceManager().getByLoc(player.getLocation()), playerTempData.getCurrentResidence(player.getUniqueId()));
+        checkSpecialFlags(player, ClaimedResidence.getByLoc(player.getLocation()), playerTempData.getCurrentResidence(uuid));
 
         plugin.getPlayerManager().getResidencePlayer(player).onQuit();
-        plugin.getTeleportMap().remove(player.getUniqueId());
-        playerTempData.clearCache(player.getUniqueId());
+        plugin.getTeleportMap().remove(uuid);
+        playerTempData.clearCache(uuid);
+
+        plugin.getChatManager().removeFromChannel(uuid);
+        ChatManager.removePlayerResidenceChat(uuid);
+
+        playerPersistentData.remove(uuid);
+        plugin.getSelectionManager().clearSelection(player);
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -834,23 +841,16 @@ public class ResidencePlayerListener implements Listener {
         plugin.getSignUtil().saveSigns();
     }
 
-    @EventHandler(priority = EventPriority.MONITOR)
-    public void onPlayerQuit(PlayerQuitEvent event) {
-        Player player = event.getPlayer();
-        UUID uuid = player.getUniqueId();
-
-        plugin.getChatManager().removeFromChannel(uuid);
-        ChatManager.removePlayerResidenceChat(uuid);
-
-        playerPersistentData.remove(uuid);
-    }
-
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onPlayerWorldChange(PlayerChangedWorldEvent event) {
+
+        Player player = event.getPlayer();
+
+        plugin.getSelectionManager().clearSelection(player);
         // Disabling listener if flag disabled globally
         if (!Flags.nofly.isGlobalyEnabled())
             return;
-        Player player = event.getPlayer();
+
         if (player.hasMetadata("NPC"))
             return;
         FlagPermissions perms = FlagPermissions.getPerms(player.getLocation(), player);
@@ -1185,10 +1185,7 @@ public class ResidencePlayerListener implements Listener {
 
             Location loc = block.getLocation();
 
-            @NotNull
-            selectorOptions combo = plugin.getComboSelectionManager().getOrCreate(player);
-            
-            if (combo.isSmartToolSelection()) {
+            if (SelectionManager.isSmartSelect() && plugin.getComboSelectionManager().getOrCreate(player).isSmartToolSelection()) {
 //                if (event.getAction() == Action.LEFT_CLICK_BLOCK || event.getAction() == Action.RIGHT_CLICK_BLOCK)
                     plugin.getSelectionManager().updateSelection(player, loc, true);
             } else {
